@@ -6,6 +6,7 @@ import (
 	"time"
 
 	httprequest "github.com/jesseinvent/rpc-circuit-breaker/internal/pkg/http_request"
+	"github.com/jesseinvent/rpc-circuit-breaker/internal/utils"
 )
 
 type BlockCypherProvider struct {
@@ -90,7 +91,7 @@ func (mp *BlockCypherProvider) GetName() Providers {
 }
 
 func (bc *BlockCypherProvider) GetBlockByHash(hash string) (*GetBlockResponse, error) {
-	response, err := bc.httpRequest.MakeRequest(&httprequest.Request{
+	response, errResponse, err := bc.httpRequest.MakeRequest(&httprequest.Request{
 		Url: fmt.Sprintf("%s/blocks/%s", bc.baseUrl, hash),
 		Method: httprequest.GET,
 		Data: nil,
@@ -99,6 +100,10 @@ func (bc *BlockCypherProvider) GetBlockByHash(hash string) (*GetBlockResponse, e
 
 	if err != nil {
 		return nil, err
+	}
+
+	if errResponse != nil {
+		return nil, utils.CheckProviderHttpErrorResponse(errResponse)
 	}
 
 	var blockCypherResponse BlockCypherResponse
@@ -120,7 +125,7 @@ func (bc *BlockCypherProvider) GetBlockByHash(hash string) (*GetBlockResponse, e
 }
 
 func (bc *BlockCypherProvider) GetTransactionByHash(hash string) (*GetTransactionResponse, error) {
-	response, err := bc.httpRequest.MakeRequest(&httprequest.Request{
+	response,errResponse ,err := bc.httpRequest.MakeRequest(&httprequest.Request{
 		Url: fmt.Sprintf("%s/txs/%s", bc.baseUrl, hash),
 		Method: httprequest.GET,
 		Data: nil,
@@ -129,6 +134,10 @@ func (bc *BlockCypherProvider) GetTransactionByHash(hash string) (*GetTransactio
 
 	if err != nil {
 		return nil, err
+	}
+
+	if errResponse != nil {
+		return nil, utils.CheckProviderHttpErrorResponse(errResponse)
 	}
 
 	var blockCypherTransactionResponse BlockCypherTransaction

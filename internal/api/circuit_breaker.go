@@ -22,7 +22,7 @@ type Circuit struct {
 	FailureCount 		int
  	LastRequestLatency 	int
 	LastFailureTime		time.Time
-	mu					sync.Mutex
+	mu					sync.RWMutex
 }
 
 type CircuitBreaker struct {
@@ -56,9 +56,9 @@ func (cb *CircuitBreaker) CanRequest(name string) bool {
 	
 	c := cb.get(name)
 
-	c.mu.Lock()
+	c.mu.RLock()
 
-	defer c.mu.Unlock()
+	defer c.mu.RUnlock()
 
 	log.Printf("%s state: %s", name, c.State)
 
@@ -71,7 +71,7 @@ func (cb *CircuitBreaker) CanRequest(name string) bool {
 
 	case OPEN:
 		// In an open state Try again last failure time is >= RETRY_DURATION
-		return  time.Since(c.LastFailureTime) >= RETRY_DURATION 
+		return time.Since(c.LastFailureTime) >= RETRY_DURATION 
 	}
 
 	return false
@@ -109,7 +109,6 @@ func (cb *CircuitBreaker) RecordFailure(name string) bool {
 		log.Printf("%s state updated to CLOSED", name)
 
 		return true
-
 	}
 
 	// If circuit is open (not allowing request) ignore because requests are already not allowed

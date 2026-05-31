@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	httprequest "github.com/jesseinvent/rpc-circuit-breaker/internal/pkg/http_request"
+	"github.com/jesseinvent/rpc-circuit-breaker/internal/utils"
 )
 
 type MempoolProvider struct {
@@ -78,7 +79,7 @@ func (mp *MempoolProvider) GetName() Providers {
 }
 
 func (mp *MempoolProvider) GetBlockByHash(hash string) (*GetBlockResponse, error) {
-	response, err := mp.httpRequest.MakeRequest(&httprequest.Request{
+	response, errResponse, err := mp.httpRequest.MakeRequest(&httprequest.Request{
 		Url: fmt.Sprintf("%s/api/block/%s", mp.baseUrl, hash),
 		Method: httprequest.GET,
 		Data: nil,
@@ -87,6 +88,10 @@ func (mp *MempoolProvider) GetBlockByHash(hash string) (*GetBlockResponse, error
 
 	if err != nil {
 		return nil, err
+	}
+	
+	if errResponse != nil {
+		return nil, utils.CheckProviderHttpErrorResponse(errResponse)
 	}
 
 	var mempoolBlockResponse MempoolBlockResponse
@@ -106,7 +111,7 @@ func (mp *MempoolProvider) GetBlockByHash(hash string) (*GetBlockResponse, error
 }
 
 func (mp *MempoolProvider) GetTransactionByHash(hash string) (*GetTransactionResponse, error) {
-	response, err := mp.httpRequest.MakeRequest(&httprequest.Request{
+	response, errResponse, err := mp.httpRequest.MakeRequest(&httprequest.Request{
 		Url: fmt.Sprintf("%s/api/tx/%s", mp.baseUrl, hash),
 		Method: httprequest.GET,
 		Data: nil,
@@ -115,6 +120,10 @@ func (mp *MempoolProvider) GetTransactionByHash(hash string) (*GetTransactionRes
 
 	if err != nil {
 		return nil, err
+	}
+
+	if errResponse != nil {
+		return nil, utils.CheckProviderHttpErrorResponse(errResponse)
 	}
 
 	var mempoolTransactionResponse MempoolTransactionResponse

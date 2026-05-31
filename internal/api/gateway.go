@@ -66,8 +66,8 @@ func Execute[T any](
 
 			if err != nil {
 				log.Printf(`ERROR - %s`, err.Error())
-				if err.Error() == "too many requests" {
-					// Open only on too many requests error
+				if err.Error() == "unavailable" {
+					// Provider not available
 					cb.RecordFailure(providerName)
 
 					// Try next provider

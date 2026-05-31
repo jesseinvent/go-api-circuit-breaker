@@ -3,6 +3,7 @@ package httprequest
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -24,7 +25,7 @@ type HttpResponse struct {
 }
 
 type HttpErrorResponse struct {
-	StatusCode string
+	StatusCode int
 	Message string
 }
 
@@ -36,7 +37,7 @@ const (
 )
 
 type HttpRequestService interface {
-	MakeRequest(request *Request) (*HttpResponse, error) 
+	MakeRequest(request *Request) (*HttpResponse, *HttpErrorResponse, error) 
 }
 
 type httpRequestService struct {
@@ -50,14 +51,14 @@ func NewHttpRequest() HttpRequestService {
 }
 
 // Initiate http request
-func (s *httpRequestService) MakeRequest(request *Request) (*HttpResponse, error) {
+func (s *httpRequestService) MakeRequest(request *Request) (*HttpResponse, *HttpErrorResponse, error) {
 
 	startTime := time.Now()
 
 	jsonData, err := json.Marshal(request.Data)
 
 	if err != nil {
-		return nil, fmt.Errorf("could not parse json body - %v", err)
+		return nil, nil, errors.New("error parsing json")
 	}
 
 	bodyBuffer := bytes.NewBuffer(jsonData)
@@ -72,7 +73,7 @@ func (s *httpRequestService) MakeRequest(request *Request) (*HttpResponse, error
 	resp, err := s.Client.Do(req)
 
 	if err != nil {
-		return nil, fmt.Errorf("request failed - %v", err)
+		return nil, nil, fmt.Errorf("request failed - %v", err)
 	}
 
 	defer resp.Body.Close()
@@ -88,7 +89,7 @@ func (s *httpRequestService) MakeRequest(request *Request) (*HttpResponse, error
 	body, err = io.ReadAll(resp.Body)
 	
 	if err != nil {
-		return nil, fmt.Errorf("http request failed, could not read request body - %v", err)
+		return nil, nil, fmt.Errorf("http request failed, could not read request body - %v", err)
 	}
 
 	statusCode := resp.StatusCode
@@ -96,15 +97,16 @@ func (s *httpRequestService) MakeRequest(request *Request) (*HttpResponse, error
 	if statusCode != http.StatusOK && statusCode != http.StatusCreated {
 
 		if statusCode != http.StatusBadRequest && statusCode != http.StatusNotFound {
-			return nil, fmt.Errorf("%d", statusCode)
+			return nil, &HttpErrorResponse{
+							StatusCode: statusCode,	
+							Message: fmt.Sprintf("request failed with status %v, body - %v", resp.StatusCode, string(body)),
+				 	}, nil
 		}
-
-		return nil, fmt.Errorf("request failed with status %v, body - %v", resp.StatusCode, string(body))
 	}
 
 	return &HttpResponse{
 		Status: true,
 		Latency: int(latency),
 		Data: body,
-	}, nil 
+	}, nil, nil 
 }
