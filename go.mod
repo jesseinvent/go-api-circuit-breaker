@@ -1,6 +1,6 @@
 module github.com/jesseinvent/rpc-circuit-breaker
 
-go 1.26.2
+go 1.26.4
 
 require (
 	github.com/gin-contrib/cors v1.7.7
