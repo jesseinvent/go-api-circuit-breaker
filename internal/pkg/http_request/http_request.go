@@ -65,6 +65,10 @@ func (s *httpRequestService) MakeRequest(request *Request) (*HttpResponse, *Http
 
 	req, err := http.NewRequest(string(request.Method), request.Url, bodyBuffer)
 
+	if err != nil {
+		return nil, nil, fmt.Errorf("error creating http request - %v", err)
+	}
+
 	req.Header.Set("Content-Type", "application/json")
 
 	// if request.Header != nil {
@@ -76,7 +80,11 @@ func (s *httpRequestService) MakeRequest(request *Request) (*HttpResponse, *Http
 		return nil, nil, fmt.Errorf("request failed - %v", err)
 	}
 
-	defer resp.Body.Close()
+	defer func() {
+		if err := resp.Body.Close(); err != nil {
+			log.Printf("error closing response body - %v", err)
+		}
+	}()
 
 	log.Printf("%s - %d", request.Url, resp.StatusCode)
 
