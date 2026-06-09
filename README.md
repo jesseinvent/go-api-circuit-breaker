@@ -20,3 +20,29 @@ The architecture consists of the following components:
 - Load balancing: Distributes traffic across multiple Node APIs to optimize performance and reduce latency.
 - Fault tolerance: Automatically detects and isolates failing Node APIs, preventing them from affecting the overall system performance.
 - Scalability: Allows for easy addition of new Node APIs without significant changes to the gateway or circuit breaker logic.
+
+## Getting Started
+1. Clone the repository:
+   ```bash
+         git clone https://github.com/jesseinvent/go-api-circuit-breaker
+        cd go-api-circuit-breaker
+    ```
+2. Build the application:
+   ```bash
+        make build
+    ```
+3. Run the application:
+   ```bash
+        make run
+    ```
+4. To run with Docker:
+   ```bash
+        docker-compose up --build
+    ``` 
+
+## Load Testing with K6
+1. Install K6: https://k6.io/docs/getting-started/installation/
+2. Run the load test:
+   ```bash
+        k6 run load-test.js
+    ```
